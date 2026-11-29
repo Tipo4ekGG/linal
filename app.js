@@ -37,7 +37,8 @@ function escapeHTML(value) {
 }
 
 function readable(value) {
-  return escapeHTML(value).replace(/\|?\[\[[^\[\]]+\](?:,\[[^\[\]]+\])*\]\|?/g, matrix => {
+  return escapeHTML(value).replace(/[|{]?\[\[[^\[\]]+\](?:,\[[^\[\]]+\])*\]\|?/g, matrix => {
+    const system = matrix.startsWith("{");
     const determinant = matrix.startsWith("|") && matrix.endsWith("|");
     const rows = Array.from(matrix.matchAll(/\[([^\[\]]+)\]/g), ([, row]) => {
       const [left, right] = row.split("|");
@@ -45,10 +46,15 @@ function readable(value) {
       const rightCells = right?.split(",").map((cell, index) => matrixCell(cell, index === 0)) ?? [];
       return '<mtr>' + [...leftCells, ...rightCells].join("") + '</mtr>';
     });
-    const [open, close] = determinant ? ["|", "|"] : ["(", ")"];
+    const open = system ? "{" : determinant ? "|" : "(";
+    const close = system ? "" : '<mo>' + (determinant ? "|" : ")") + '</mo>';
     const tableClass = matrix.slice(1, -1).includes("|") ? ' class="augmented-matrix"' : "";
-    return '<math><mrow><mo>' + open + '</mo><mtable' + tableClass + ' columnspacing=".6em">'
-      + rows.join("") + '</mtable><mo>' + close + '</mo></mrow></math>';
+    const alignment = system ? ' columnalign="left"' : "";
+    return '<math><mrow><mo>' + open + '</mo><mtable' + tableClass + alignment + ' columnspacing=".6em">'
+      + rows.join("") + '</mtable>' + close + '</mrow></math>';
+  }).replace(/([xb0])↓/g, (_, symbol) => {
+    const base = symbol === "0" ? "<mn>0</mn>" : "<mi>" + symbol + "</mi>";
+    return "<math><msup>" + base + "<mo>↓</mo></msup></math>";
   });
 }
 
