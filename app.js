@@ -320,7 +320,7 @@ function controlPage(group, number) {
   const back = '<div class="crumbs"><a class="text-link" href="#practice">Тренажёр</a>'
     + (group ? ' / <a class="text-link" href="#control">Контрольная</a>' : "") + '</div>';
   if (!group) {
-    return back + heading("Контрольная", "Варианты А и Б с первого листа и задания для практики с остальных листов.")
+    return back + heading("Контрольная", "Варианты 05, 12, 21 и 35, варианты А и Б и дополнительные задания по темам.")
       + '<div class="results-grid">' + controlVariants.map(item => `
         <a class="card" href="#control/${item.id}">
           <h3>${escapeHTML(item.title)} <span class="arrow" aria-hidden="true">→</span></h3>
@@ -328,7 +328,7 @@ function controlPage(group, number) {
         </a>`).join("") + '</div>';
   }
   const selected = group.tasks.find(task => task.number === number);
-  return back + heading(group.title, "Реши задачу на бумаге, затем сверь ход решения и отметь её как решённую.")
+  return back + heading(group.title, group.description || "Реши задачу на бумаге, затем сверь ход решения и отметь её как решённую.")
     + (selected ? `<p><a class="text-link" href="#control/${group.id}">← Все задания этого листа</a></p>`
       : `<nav class="control-numbers" aria-label="Номера задач">${group.tasks.map(task =>
         `<a class="button" href="#control/${group.id}/${task.number}">№${task.number}</a>`).join("")}</nav>`)
