@@ -292,12 +292,17 @@ function practicePage() {
 function controlCard(group, task) {
   const key = group.id + "/" + task.number;
   const completed = controlSolved.has(key);
+  const written = writtenControl[group.id]?.[Number(task.number) - 1];
   return `<article class="task control-task">
     <h2>№${task.number}. ${escapeHTML(task.title)}</h2>
     ${task.parts.map(part => `
       <section class="control-part">
         ${part.title ? `<h3>${escapeHTML(part.title)}</h3>` : ""}
         ${part.prompt.map(workedLine).join("")}
+        ${written ? `<details>
+          <summary>Как оформить в контрольной</summary>
+          ${written.trim().split("\n").map(workedLine).join("")}
+        </details>` : ""}
         <details>
           <summary>${part.title ? "Разбор · " + escapeHTML(part.title) : "Показать решение по шагам"}</summary>
           ${workedSteps(part.steps)}
