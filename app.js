@@ -292,23 +292,29 @@ function practicePage() {
 function controlCard(group, task) {
   const key = group.id + "/" + task.number;
   const completed = controlSolved.has(key);
-  const written = writtenControl[group.id]?.[Number(task.number) - 1];
+  const writtenLabel = group.kind === "exam" ? "Как оформить на зачёте" : "Как оформить в контрольной";
   return `<article class="task control-task">
     <h2>№${task.number}. ${escapeHTML(task.title)}</h2>
-    ${task.parts.map(part => `
-      <section class="control-part">
+    ${task.parts.map(part => {
+      const written = part.written ?? writtenControl[group.id]?.[Number(task.number) - 1];
+      const plot = part.points ? complexPlot(part.points, group.kind === "exam"
+        ? "Координаты точек (Re, Im)"
+        : "Полярные координаты (модуль; угол):") : "";
+      return `<section class="control-part">
         ${part.title ? `<h3>${escapeHTML(part.title)}</h3>` : ""}
         ${part.prompt.map(workedLine).join("")}
         ${written ? `<details>
-          <summary>Как оформить в контрольной</summary>
+          <summary>${writtenLabel}</summary>
           ${written.trim().split("\n").map(workedLine).join("")}
+          ${plot}
         </details>` : ""}
         <details>
           <summary>${part.title ? "Разбор · " + escapeHTML(part.title) : "Показать решение по шагам"}</summary>
           ${workedSteps(part.steps)}
-          ${part.points ? complexPlot(part.points, "Полярные координаты (модуль; угол):") : ""}
+          ${plot}
         </details>
-      </section>`).join("")}
+      </section>`;
+    }).join("")}
     <div class="task-actions">
       ${task.topics.map(id => `<a class="text-link" href="#topic/${id}">${escapeHTML(topicMap.get(id).title)}</a>`).join("")}
       <button class="button" data-control-mark="${key}" aria-pressed="${completed}">Решено</button>
@@ -325,7 +331,7 @@ function controlPage(group, number) {
   const back = '<div class="crumbs"><a class="text-link" href="#practice">Тренажёр</a>'
     + (group ? ' / <a class="text-link" href="#control">Контрольная</a>' : "") + '</div>';
   if (!group) {
-    return back + heading("Контрольная", "Варианты 05, 12, 21 и 35, варианты А и Б и дополнительные задания по темам.")
+    return back + heading("Контрольная", "Три тренировочных варианта к зачёту, варианты контрольной и дополнительные задания по темам.")
       + '<div class="results-grid">' + controlVariants.map(item => `
         <a class="card" href="#control/${item.id}">
           <h3>${escapeHTML(item.title)} <span class="arrow" aria-hidden="true">→</span></h3>
