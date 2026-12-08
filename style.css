@@ -146,6 +146,7 @@ details li{margin:7px 0}
   .exam-stage{padding:10px}
   .exam-stage::before{inset:10px auto auto 10px}
   .exam-calculations,.exam-check,.exam-answer{padding-inline:8px}
+  .exam-calculations .matrix-line,.exam-check .matrix-line,.exam-answer .matrix-line{white-space:normal}
 }
 .footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:14px;padding-bottom:22px;color:var(--muted);font-size:13px}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--teal);font-weight:650}
