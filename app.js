@@ -289,32 +289,67 @@ function practicePage() {
     <div class="task-list">${(practiceMode === "random" && card ? [card] : list).map(taskCard).join("")}</div>`;
 }
 
+function examLine(line) {
+  if (typeof line === "string") return workedLine(line);
+  const { root, coefficients, result } = line.horner;
+  return `<div class="math-scroll">
+    <table class="horner-table" aria-label="Схема Горнера">
+      <tbody>
+        <tr><td></td>${coefficients.map(value => `<td>${escapeHTML(value)}</td>`).join("")}</tr>
+        <tr><th scope="row">${escapeHTML(root)}</th>${result.map(value => `<td>${escapeHTML(value)}</td>`).join("")}</tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function examSolutions(part, key) {
+  const plot = part.points ? complexPlot(part.points, "Координаты точек (Re, Im)") : "";
+  const views = [["Как оформить на зачёте", false], ["Показать решение по шагам", true]];
+  return views.map(([label, explained]) => `
+    <details class="exam-solution" name="exam-${escapeHTML(key)}">
+      <summary>${label}</summary>
+      <div class="exam-solution-body">
+        <ol class="exam-stages" role="list">
+          ${part.stages.map(([title, explanation, lines, checks = []]) => `
+            <li class="exam-stage">
+              <h3>${escapeHTML(title)}</h3>
+              ${explained ? `<p class="exam-explanation">${readable(explanation)}</p>` : ""}
+              <div class="exam-calculations">${lines.map(examLine).join("")}</div>
+              ${checks.length ? `<div class="exam-check"><strong>Проверка</strong>${checks.map(workedLine).join("")}</div>` : ""}
+            </li>`).join("")}
+        </ol>
+        ${plot}
+        <div class="exam-answer"><h3>Ответ</h3>${part.answer.map(workedLine).join("")}</div>
+      </div>
+    </details>`).join("");
+}
+
+function controlSolutions(group, task, part, key) {
+  if (group.kind === "exam") return examSolutions(part, key);
+  const written = part.written ?? writtenControl[group.id]?.[Number(task.number) - 1];
+  const plot = part.points ? complexPlot(part.points, "Полярные координаты (модуль; угол):") : "";
+  return `${written ? `<details>
+    <summary>Как оформить в контрольной</summary>
+    ${written.trim().split("\n").map(workedLine).join("")}
+    ${plot}
+  </details>` : ""}
+  <details>
+    <summary>${part.title ? "Разбор · " + escapeHTML(part.title) : "Показать решение по шагам"}</summary>
+    ${workedSteps(part.steps)}
+    ${plot}
+  </details>`;
+}
+
 function controlCard(group, task) {
   const key = group.id + "/" + task.number;
   const completed = controlSolved.has(key);
-  const writtenLabel = group.kind === "exam" ? "Как оформить на зачёте" : "Как оформить в контрольной";
   return `<article class="task control-task">
     <h2>№${task.number}. ${escapeHTML(task.title)}</h2>
-    ${task.parts.map(part => {
-      const written = part.written ?? writtenControl[group.id]?.[Number(task.number) - 1];
-      const plot = part.points ? complexPlot(part.points, group.kind === "exam"
-        ? "Координаты точек (Re, Im)"
-        : "Полярные координаты (модуль; угол):") : "";
-      return `<section class="control-part">
+    ${task.parts.map(part => `<section class="control-part">
         ${part.title ? `<h3>${escapeHTML(part.title)}</h3>` : ""}
         ${part.prompt.map(workedLine).join("")}
-        ${written ? `<details>
-          <summary>${writtenLabel}</summary>
-          ${written.trim().split("\n").map(workedLine).join("")}
-          ${plot}
-        </details>` : ""}
-        <details>
-          <summary>${part.title ? "Разбор · " + escapeHTML(part.title) : "Показать решение по шагам"}</summary>
-          ${workedSteps(part.steps)}
-          ${plot}
-        </details>
-      </section>`;
-    }).join("")}
+        ${controlSolutions(group, task, part, key)}
+      </section>`).join("")}
     <div class="task-actions">
       ${task.topics.map(id => `<a class="text-link" href="#topic/${id}">${escapeHTML(topicMap.get(id).title)}</a>`).join("")}
       <button class="button" data-control-mark="${key}" aria-pressed="${completed}">Решено</button>
