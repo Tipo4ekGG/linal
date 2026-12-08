@@ -136,6 +136,13 @@ details li{margin:7px 0}
 .exam-check>strong{display:block;color:#684f34;font-size:.875rem}
 .exam-answer{margin-top:14px;padding-block:12px;background:var(--soft);border-color:var(--teal);border-radius:0 6px 6px 0}
 .exam-answer>h3{margin-bottom:3px;color:var(--teal)}
+.exam-vector-equations{display:grid;gap:8px;margin-block:4px 12px}
+.exam-calculations .exam-vector-equation{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:10px 12px;background:var(--soft);border-radius:7px;
+  font:1.12rem/1.45 var(--serif)
+}
+.exam-vector-equation>span{white-space:nowrap}
 .horner-table{border-collapse:collapse;margin-block:4px;font:1.15rem/1.4 var(--serif);font-variant-numeric:tabular-nums;text-align:center}
 .horner-table :is(td,th){min-width:2rem;padding:.3em .55em}
 .horner-table tr+tr>*{border-top:1px solid #82918a}
@@ -147,6 +154,8 @@ details li{margin:7px 0}
   .exam-stage::before{inset:10px auto auto 10px}
   .exam-calculations,.exam-check,.exam-answer{padding-inline:8px}
   .exam-calculations .matrix-line,.exam-check .matrix-line,.exam-answer .matrix-line{white-space:normal}
+  .exam-calculations .exam-vector-equation{font-size:1rem;padding-inline:8px}
+  .exam-vector-equation math{font-size:1em}
 }
 .footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:14px;padding-bottom:22px;color:var(--muted);font-size:13px}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--teal);font-weight:650}

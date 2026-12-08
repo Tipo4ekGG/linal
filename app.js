@@ -36,14 +36,14 @@ function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => entities[char]);
 }
 
-function readable(value) {
+function readable(value, formatCell = matrixCell) {
   return escapeHTML(value).replace(/[|{]?\[\[[^\[\]]+\](?:,\[[^\[\]]+\])*\]\|?/g, matrix => {
     const system = matrix.startsWith("{");
     const determinant = matrix.startsWith("|") && matrix.endsWith("|");
     const rows = Array.from(matrix.matchAll(/\[([^\[\]]+)\]/g), ([, row]) => {
       const [left, right] = row.split("|");
-      const leftCells = left.split(",").map(cell => matrixCell(cell));
-      const rightCells = right?.split(",").map((cell, index) => matrixCell(cell, index === 0)) ?? [];
+      const leftCells = left.split(",").map(cell => formatCell(cell));
+      const rightCells = right?.split(",").map((cell, index) => formatCell(cell, index === 0)) ?? [];
       return '<mtr>' + [...leftCells, ...rightCells].join("") + '</mtr>';
     });
     const open = system ? "{" : determinant ? "|" : "(";
@@ -63,6 +63,17 @@ function matrixCell(cell, separated = false) {
   const value = fraction ? '<mfrac><mn>' + fraction[1] + '</mn><mn>' + fraction[2] + '</mn></mfrac>'
     : '<mtext>' + cell + '</mtext>';
   return '<mtd' + (separated ? ' class="matrix-divider"' : '') + '>' + value + '</mtd>';
+}
+
+function vectorCell(cell) {
+  const terms = cell.trim().split(/(\d+\/\d+|[+−])/).filter(term => term.trim());
+  const math = terms.map(term => {
+    if (term === "+" || term === "−") return '<mo>' + term + '</mo>';
+    const fraction = term.match(/^(\d+)\/(\d+)$/);
+    if (fraction) return '<mfrac><mn>' + fraction[1] + '</mn><mn>' + fraction[2] + '</mn></mfrac>';
+    return '<mtext>' + term.trim() + '</mtext>';
+  }).join("");
+  return '<mtd><mrow>' + math + '</mrow></mtd>';
 }
 
 function heading(title, body = "") {
@@ -291,6 +302,13 @@ function practicePage() {
 
 function examLine(line) {
   if (typeof line === "string") return workedLine(line);
+  if (line.vectorEquations) {
+    return `<div class="exam-vector-equations">
+      ${line.vectorEquations.map(terms => `<p class="exam-vector-equation math-scroll">
+        ${terms.map(term => `<span>${readable(term, vectorCell)}</span>`).join("")}
+      </p>`).join("")}
+    </div>`;
+  }
   const { root, coefficients, result } = line.horner;
   return `<div class="math-scroll">
     <table class="horner-table" aria-label="Схема Горнера">
