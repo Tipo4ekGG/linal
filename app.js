@@ -192,11 +192,22 @@ function workedSteps(steps) {
     </li>`).join("")}</ol>`;
 }
 
-function complexPlot(points, caption = "Координаты на комплексной плоскости:") {
+function complexPlot(points, caption = "Координаты на комплексной плоскости:", diagram) {
+  const edges = diagram?.connect ? points.map(([, x, y], index) => {
+    const [, nextX, nextY] = points[(index + 1) % points.length];
+    const dx = 32 * (nextX - x);
+    const dy = 32 * (y - nextY);
+    return `<span class="complex-edge" style="left:${50+32*x}%;top:${50-32*y}%;width:${Math.hypot(dx, dy)}%;transform:rotate(${Math.atan2(dy, dx)}rad)"></span>`;
+  }).join("") : "";
+  const tick = diagram?.imaginaryTick;
   return `<figure class="complex-figure">
     <div class="complex-plot" aria-hidden="true">
       <span class="axis-label real-axis">Re</span><span class="axis-label imaginary-axis">Im</span>
-      <span class="unit-circle"></span><span class="axis-label origin">0</span>
+      <span class="unit-circle"></span>
+      ${edges}
+      ${diagram ? '<span class="complex-origin-dot"></span>' : ""}
+      <span class="axis-label origin">${diagram ? "O" : "0"}</span>
+      ${tick ? `<span class="complex-axis-tick" style="top:${50-32*tick[0]}%"></span><span class="axis-label complex-tick-label" style="top:${50-32*tick[0]}%">${escapeHTML(tick[1])}</span>` : ""}
       ${points.map(([label, x, y]) => `<span class="complex-point" style="left:${50+32*x}%;top:${50-32*y}%"><span>${escapeHTML(label)}</span></span>`).join("")}
     </div>
     <figcaption>${escapeHTML(caption)} ${points.map(([label, , , coordinates]) =>
@@ -321,7 +332,7 @@ function examLine(line) {
 }
 
 function examSolutions(part, key) {
-  const plot = part.points ? complexPlot(part.points, "Координаты точек (Re, Im)") : "";
+  const plot = part.points ? complexPlot(part.points, "Координаты точек (Re, Im)", part.diagram) : "";
   const views = [["Как оформить на зачёте", false], ["Показать решение по шагам", true]];
   return views.map(([label, explained]) => `
     <details class="exam-solution" name="exam-${escapeHTML(key)}">
